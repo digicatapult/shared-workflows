@@ -777,7 +777,7 @@ The caller must always grant all three permissions. Job permissions in a reusabl
 2. **Checkout**: Checks out the full history so Fallow can compute PR diffs and history-based metrics. Git credentials are not persisted.
 3. **Node Setup (Optional)**: Configures Node.js with npm caching when `install_dependencies` is enabled.
 4. **Install Packages (Optional)**: Runs `npm ci --ignore-scripts` in `root` when `install_dependencies` is enabled.
-5. **Audit Code**: Runs the `fallow-rs/fallow` action with the pinned `fallow_version`, using `fallow audit` when `fail_on` is `new`. Results are posted as a PR comment and either inline review comments (`scope: changed`) or annotations.
+5. **Audit Code**: Runs the `fallow-rs/fallow` action with the pinned `fallow_version`, using `fallow audit` when `fail_on` is `new`. With `scope: changed` on a pull request, it compares with the current tip of the base branch, so a branch that is behind is not blamed for the base branch's newer changes. Results are posted as a PR comment and either inline review comments (`scope: changed`) or annotations.
 
 ### [NPM E2E Tests](.github/workflows/tests-e2e-npm.yml) ([examples](examples/tests-e2e.md))
 

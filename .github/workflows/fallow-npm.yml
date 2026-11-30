@@ -151,6 +151,7 @@ jobs:
           only: ${{ inputs.analyses }}
           baseline: ${{ inputs.baseline }}
           auto-changed-since: ${{ inputs.scope == 'changed' }}
+          changed-since: ${{ inputs.scope == 'changed' && github.base_ref && format('origin/{0}', github.base_ref) || '' }}
           diff-filter: ${{ inputs.scope == 'changed' && 'added' || 'nofilter' }}
           summary-scope: ${{ inputs.scope == 'all' && 'all' || 'diff' }}
           fail-on-issues: ${{ steps.settings.outputs.fail_on_issues }}
