@@ -140,7 +140,7 @@ jobs:
         working-directory: ${{ inputs.root }}
         run: npm ci --ignore-scripts
       - name: Audit code
-        uses: fallow-rs/fallow@45a4d53822246d9eaeca41e87b77a1a3698364e5 # v3
+        uses: fallow-rs/fallow@b4b9ebb937498e1b0505466fb99ddb388750915b # v3
         with:
           version: ${{ inputs.fallow_version }}
           command: ${{ steps.settings.outputs.command }}
