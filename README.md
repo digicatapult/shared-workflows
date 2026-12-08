@@ -1009,7 +1009,7 @@ This GitHub Actions workflow runs TruffleHog scans.
    - `pull_request`: the PR's commits, from its base to its head.
    - `push`: only the pushed commits, from `before` to `after`. A push that creates a branch scans that branch's full history; a push with no commits, such as a tag, scans nothing.
    - `workflow_dispatch` and `schedule`: the full history.
-   - When `base` is set, the scan covers `base` up to the PR head commit, or the pushed commit on other events.
+   - When `base` is set, the scan covers `base` up to the PR head commit, or the pushed commit on other events. `base` can be a commit or a branch name, which is looked up as given and then as `origin/<base>`; the job fails if neither resolves.
 
 This workflow can be complemented with the complete list of TruffleHog arguments, found in that project's [repository](https://github.com/trufflesecurity/trufflehog/?tab=readme-ov-file#memo-usage).
 
