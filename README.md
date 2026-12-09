@@ -1005,11 +1005,16 @@ Runs scanners to detect the exposure of secrets, with the option to add in extra
 This GitHub Actions workflow runs TruffleHog scans.
 
 1. **Set Environment Variables**: Parses `env_vars` from JSON and sets them in the workflow environment.
-2. **TruffleHog PR Scan**: Execute the TruffleHog scan, checking for verified and unverified secrets. When `base` is empty, the TruffleHog action picks the commits from the triggering event:
+2. **Resolve Scan Range**: Works out which commits to scan from the triggering event:
    - `pull_request`: the PR's commits, from its base to its head.
    - `push`: only the pushed commits, from `before` to `after`. A push that creates a branch scans that branch's full history; a push with no commits, such as a tag, scans nothing.
-   - `workflow_dispatch` and `schedule`: the full history.
-   - When `base` is set, the scan covers `base` up to the PR head commit, or the pushed commit on other events. `base` can be a commit or a branch name, which is looked up as given and then as `origin/<base>`; the job fails if neither resolves.
+   - `merge_group`: the queued commits, from the merge group's base to its head.
+   - `workflow_dispatch` and `schedule`: the full history of every branch in the checkout.
+   - `pull_request_target`: not supported. The job fails, because the checkout is the base branch and the PR's commits would not be scanned. Call this workflow from a `pull_request` workflow instead.
+   - Any other event: the full history of every branch in the checkout.
+   - When `base` is set, the scan covers `base` up to the PR head commit, or the triggering commit on other events. `base` can be a commit or a branch name, which is looked up as given and then as `origin/<base>`.
+   - The job fails if a base or head it needs does not resolve to a commit in the checkout, rather than passing a scan of nothing.
+3. **TruffleHog PR Scan**: Execute the TruffleHog scan over that range, checking for verified and unverified secrets.
 
 This workflow can be complemented with the complete list of TruffleHog arguments, found in that project's [repository](https://github.com/trufflesecurity/trufflehog/?tab=readme-ov-file#memo-usage).
 
