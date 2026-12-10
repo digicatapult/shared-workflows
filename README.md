@@ -988,7 +988,7 @@ Runs scanners to detect the exposure of secrets, with the option to add in extra
 | Input                    | Type    | Description                                                                                                      | Default                                                | Required |
 | ------------------------ | ------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | -------- |
 | timeout_minutes          | number  | Overrides the timeout of every job in this workflow. Leave at `0` to use each job's own default: `trufflehog` 15 | `0`                                                    | false    |
-| base                     | string  | An optional branch to base the scan on                                                                           | `""`                                                   | false    |
+| base                     | string  | An optional branch or commit to base the scan on; when empty, the scanned range follows the triggering event     | `""`                                                   | false    |
 | enable_trufflehog_action | boolean | An option to enable a TruffleHog GitHub Actions, scanning for exposed secrets                                    | `true`                                                 | false    |
 | env_vars                 | string  | Extra variables to be passed to the environment                                                                  | `{}`                                                   | false    |
 | extra_args               | string  | Extra arguments to be passed to the TruffleHog CLI                                                               | `"--results=verified,unknown --exclude-detectors=Lob"` | false    |
@@ -1005,7 +1005,16 @@ Runs scanners to detect the exposure of secrets, with the option to add in extra
 This GitHub Actions workflow runs TruffleHog scans.
 
 1. **Set Environment Variables**: Parses `env_vars` from JSON and sets them in the workflow environment.
-2. **TruffleHog PR Scan**: Execute the TruffleHog scan of the PR, checking for verified and unverified secrets.
+2. **Resolve Scan Range**: Works out which commits to scan from the triggering event:
+   - `pull_request`: the PR's commits, from its base to its head.
+   - `push`: only the pushed commits, from `before` to `after`. A push that creates a branch scans that branch's full history; a push with no commits, such as a tag, scans nothing.
+   - `merge_group`: the queued commits, from the merge group's base to its head.
+   - `workflow_dispatch` and `schedule`: the full history of every branch in the checkout.
+   - `pull_request_target`: not supported. The job fails, because the checkout is the base branch and the PR's commits would not be scanned. Call this workflow from a `pull_request` workflow instead.
+   - Any other event: the full history of every branch in the checkout.
+   - When `base` is set, the scan covers `base` up to the PR head commit, or the triggering commit on other events. `base` can be a commit or a branch name, which is looked up as given and then as `origin/<base>`.
+   - The job fails if a base or head it needs does not resolve to a commit in the checkout, rather than passing a scan of nothing.
+3. **TruffleHog PR Scan**: Execute the TruffleHog scan over that range, checking for verified and unverified secrets.
 
 This workflow can be complemented with the complete list of TruffleHog arguments, found in that project's [repository](https://github.com/trufflesecurity/trufflehog/?tab=readme-ov-file#memo-usage).
 

@@ -4,7 +4,7 @@
 
 ### Explicit permissions
 
-This call invokes the TruffleHog action, scanning for exposed secrets. TruffleHog merely scans the working branch by default. Its results are printed, rather than uploaded.
+This call invokes the TruffleHog action, scanning for exposed secrets. By default TruffleHog scans a pull request's commits, the commits of a push, or the full history on `workflow_dispatch` and `schedule`. Its results are printed, rather than uploaded.
 
 ```yaml
 jobs:
