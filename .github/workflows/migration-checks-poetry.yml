@@ -241,7 +241,6 @@ jobs:
         run: pipx install poetry
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ inputs.python_version }}
           cache: poetry
       # A repo introducing its first revision has nothing to upgrade from, so
       # the rest of this job is skipped rather than failing on a missing setup.
@@ -312,6 +311,11 @@ jobs:
         with:
           ref: ${{ needs.resolve.outputs.head_sha }}
           clean: true
+      - uses: actions/setup-python@v7
+        if: ${{ steps.base.outputs.has_revisions == 'true' }}
+        with:
+          python-version: ${{ inputs.python_version }}
+          cache: poetry
       - name: Install packages (head)
         if: ${{ steps.base.outputs.has_revisions == 'true' }}
         run: poetry install --no-interaction --no-ansi
