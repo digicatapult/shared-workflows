@@ -240,6 +240,12 @@ jobs:
       - name: Install poetry
         run: pipx install poetry
       - uses: actions/setup-python@v7
+        if: ${{ hashFiles('.python-version') != '' }}
+        with:
+          cache: poetry
+      # Without a base .python-version, setup-python would use the runner's default Python.
+      - uses: actions/setup-python@v7
+        if: ${{ hashFiles('.python-version') == '' }}
         with:
           python-version: ${{ inputs.python_version }}
           cache: poetry
@@ -312,6 +318,11 @@ jobs:
         with:
           ref: ${{ needs.resolve.outputs.head_sha }}
           clean: true
+      - uses: actions/setup-python@v7
+        if: ${{ steps.base.outputs.has_revisions == 'true' }}
+        with:
+          python-version: ${{ inputs.python_version }}
+          cache: poetry
       - name: Install packages (head)
         if: ${{ steps.base.outputs.has_revisions == 'true' }}
         run: poetry install --no-interaction --no-ansi
