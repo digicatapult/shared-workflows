@@ -14,6 +14,8 @@ By default Postgres is started from the caller's own `docker-compose.yml` `postg
 
 The seeded-upgrade job no-ops when there is no base to compare against or when the base commit has no revisions yet, so the change that introduces a repo's first revision passes cleanly; the job becomes active once at least one revision is on the base.
 
+The `python_version` input sets the Python for the lint, roundtrip, and seeded-upgrade head installs. The seeded-upgrade base install uses the base's `.python-version` instead, so a base pinned to an older Python installs cleanly. If the base has no `.python-version`, the base install falls back to `python_version`.
+
 ### Minimal
 
 ```yaml

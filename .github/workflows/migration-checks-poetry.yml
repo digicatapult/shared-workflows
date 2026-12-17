@@ -240,7 +240,14 @@ jobs:
       - name: Install poetry
         run: pipx install poetry
       - uses: actions/setup-python@v7
+        if: ${{ hashFiles('.python-version') != '' }}
         with:
+          cache: poetry
+      # Without a base .python-version, setup-python would use the runner's default Python.
+      - uses: actions/setup-python@v7
+        if: ${{ hashFiles('.python-version') == '' }}
+        with:
+          python-version: ${{ inputs.python_version }}
           cache: poetry
       # A repo introducing its first revision has nothing to upgrade from, so
       # the rest of this job is skipped rather than failing on a missing setup.
